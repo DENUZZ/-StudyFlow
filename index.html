@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#09090f">
+<title>StudyFlow</title>
+<style>
+
+/* ═══════════════════════════════════════════
+   TOKENS
+   ═══════════════════════════════════════════ */
+
+:root {
+  --bg-0: #09090f;
+  --bg-1: #111118;
+  --bg-2: #191923;
+  --bg-3: #232330;
+  --text-0: #f4f4f8;
+  --text-1: #a0a0b8;
+  --text-2: #5c5c74;
+  --accent: #7c5cfc;
+  --accent-soft: rgba(124,92,252,.12);
+  --green: #34d399;
+  --green-soft: rgba(52,211,153,.12);
+  --red: #f87171;
+  --border: rgba(255,255,255,.06);
+  --glass: rgba(9,9,15,.82);
+  --r: 14px;
+  --r-sm: 10px;
+  --ct:  #3b82f6;
+  --ict: #10b981;
+  --et:  #f59e0b;
+  --sft: #f472b6;
+  --rev: #a78bfa;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+/* ═══════════════════════════════════════════
+   RESET
+   ═══════════════════════════════════════════ */
+
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box }
+html { -webkit-text-size-adjust:100% }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background: var(--bg-0);
+  color: var(--text-0);
+  line-height: 1.4;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 100dvh;
+}
+button { font:inherit; border:none; background:none; cursor:pointer; color:inherit }
+::-webkit-scrollbar { display:none }
+
+/* ═══════════════════════════════════════════
+   LAYOUT
+   ═══════════════════════════════════════════ */
+
+.app {
+  max-width: 430px;
+  margin: 0 auto;
+  position: relative;
+  padding-bottom: calc(72px + var(--safe-b));
+}
+
+/* ═══════════════════════════════════════════
+   HEADER
+   ═══════════════════════════════════════════ */
+
+.hdr {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--glass);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hdr-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hdr-icon {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, #7c5cfc, #e879f9);
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 15px;
+  color: #fff;
+}
+
+.hdr-title {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -.4px;
+}
+
+.hdr-streak {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 5px 11px;
+  border-radius: 20px;
+}
+
+/* ═══════════════════════════════════════════
+   VIEWS
+   ═══════════════════════════════════════════ */
+
+.view { display:none }
+.view.on { display:block }
+
+/* ═══════════════════════════════════════════
+   PROGRESS HERO
+   ═══════════════════════════════════════════ */
+
+.hero {
+  margin: 16px 16px 0;
+  padding: 20px;
+  border-radius: var(--r);
+  background: linear-gradient(135deg, rgba(124,92,252,.14) 0%, rgba(232,121,249,.08) 100%);
+  border: 1px solid rgba(124,92,252,.18);
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.ring { position:relative; width:84px; height:84px; flex-shrink:0 }
+.ring svg { width:84px; height:84px; transform:rotate(-90deg) }
+.ring-bg  { fill:none; stroke:rgba(255,255,255,.06); stroke-width:6 }
+.ring-fg  {
+  fill: none;
+  stroke: url(#grad);
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset .7s cubic-bezier(.4,0,.2,1);
+}
+.ring-lbl {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.ring-pct {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -.5px;
+}
+.ring-sub {
+  font-size: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--text-2);
+  margin-top: 1px;
+}
+.hero-right { flex:1; min-width:0 }
+.hero-title { font-size:15px; font-weight:700; margin-bottom:2px }
+.hero-desc  { font-size:11px; color:var(--text-1); margin-bottom:12px }
+
+.bars { display:flex; flex-direction:column; gap:5px }
+.bar-row { display:flex; align-items:center; gap:7px }
+.bar-name { font-size:10px; font-weight:700; width:26px; text-align:right; flex-shrink:0 }
+.bar-track { flex:1; height:4px; background:rgba(255,255,255,.05); border-radius:2px; overflow:hidden }
+.bar-fill  { height:100%; border-radius:2px; transition:width .5s ease }
+.bar-pct   { font-size:9px; font-weight:600; color:var(--text-2); width:28px }
+
+/* ═══════════════════════════════════════════
+   DAY PICKER
+   ═══════════════════════════════════════════ */
+
+.picker {
+  display: flex;
+  gap: 6px;
+  padding: 14px 16px 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+.chip {
+  flex-shrink: 0;
+  width: 44px; height: 54px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: var(--bg-2);
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  scroll-snap-align: center;
+  position: relative;
+  transition: background .2s, border-color .2s, box-shadow .2s;
+}
+.chip:active { transform:scale(.94) }
+
+.chip.on {
+  background: rgba(124,92,252,.18);
+  border-color: var(--accent);
+  box-shadow: 0 0 16px rgba(124,92,252,.2);
+}
+
+.chip .n { font-size:15px; font-weight:700; line-height:1 }
+.chip .d { font-size:7px; font-weight:600; color:var(--text-2); text-transform:uppercase; letter-spacing:.5px }
+.chip.on .d { color:var(--accent) }
+
+.chip::after {
+  content:'';
+  position: absolute;
+  bottom: 3px;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.chip.done::after  { opacity:1; background:var(--green) }
+.chip.part::after  { opacity:1; background:var(--accent) }
+
+/* ═══════════════════════════════════════════
+   DAY VIEW
+   ═══════════════════════════════════════════ */
+
+.day-view { padding:0 16px }
+
+.day-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0 12px;
+}
+.day-hdr h2 { font-size:20px; font-weight:800; letter-spacing:-.4px }
+
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--bg-3);
+  color: var(--text-1);
+}
+.badge.ok { background:var(--green-soft); color:var(--green) }
+
+/* ═══════════════════════════════════════════
+   SESSION CARD
+   ═══════════════════════════════════════════ */
+
+.ses {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 10px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  animation: up .35s ease forwards;
+}
+.ses:nth-child(3) { animation-delay:.06s }
+.ses:nth-child(4) { animation-delay:.12s }
+.ses:nth-child(5) { animation-delay:.18s }
+
+@keyframes up { to { opacity:1; transform:none } }
+
+.ses-hdr {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 14px 0;
+}
+
+.ses-ico {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.ses-ico.m { background:linear-gradient(135deg,#fbbf24,#f59e0b) }
+.ses-ico.a { background:linear-gradient(135deg,#fb923c,#ea580c) }
+.ses-ico.n { background:linear-gradient(135deg,#818cf8,#6366f1) }
+
+.ses-meta { flex:1 }
+.ses-name { font-size:13px; font-weight:700 }
+.ses-time { font-size:10px; color:var(--text-2); font-weight:500 }
+
+.ses-body { padding:10px 14px 12px; display:flex; flex-direction:column; gap:6px }
+
+/* ═══════════════════════════════════════════
+   TASK ROW
+   ═══════════════════════════════════════════ */
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--bg-0);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: opacity .25s, transform .15s;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.task:active { transform:scale(.97) }
+.task.ok { opacity:.45 }
+.task.ok .task-txt { text-decoration:line-through; color:var(--text-2) }
+
+.chk {
+  width: 20px; height: 20px;
+  border-radius: 6px;
+  border: 2px solid var(--text-2);
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  transition: background .2s, border-color .2s, transform .2s;
+}
+.task.ok .chk {
+  background: linear-gradient(135deg, #7c5cfc, #e879f9);
+  border-color: transparent;
+}
+.task.pop .chk { animation: pop .3s ease }
+@keyframes pop { 50%{transform:scale(1.3)} }
+
+.chk-svg { width:11px; height:11px; opacity:0; transition:opacity .15s; color:#fff }
+.task.ok .chk-svg { opacity:1 }
+
+.task-info { flex:1; min-width:0 }
+
+.subj {
+  display: inline-block;
+  font-size: 8px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .7px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  margin-bottom: 2px;
+}
+.subj-ct  { color:var(--ct);  background:rgba(59,130,246,.12) }
+.subj-ict { color:var(--ict); background:rgba(16,185,129,.12) }
+.subj-et  { color:var(--et);  background:rgba(245,158,11,.12) }
+.subj-sft { color:var(--sft); background:rgba(244,114,182,.12) }
+.subj-rev { color:var(--rev); background:rgba(167,139,250,.12) }
+
+.task-txt {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-0);
+  line-height: 1.3;
+  transition: color .2s;
+}
+
+/* ═══════════════════════════════════════════
+   COMPLETION CELEBRATION
+   ═══════════════════════════════════════════ */
+
+.confetti-wrap {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+}
+.confetti-piece {
+  position: absolute;
+  width: 8px; height: 8px;
+  border-radius: 2px;
+  top: -10px;
+  animation: fall 1.2s ease-out forwards;
+}
+@keyframes fall {
+  0%   { transform:translateY(0) rotate(0deg); opacity:1 }
+  100% { transform:translateY(100vh) rotate(720deg); opacity:0 }
+}
+
+/* ═══════════════════════════════════════════
+   STATS VIEW
+   ═══════════════════════════════════════════ */
+
+.stats-hdr { padding:20px 16px 8px; font-size:20px; font-weight:800; letter-spacing:-.4px }
+
+.s-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 8px 16px 16px;
+}
+
+.s-card {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px 14px;
+  text-align: center;
+}
+.s-val {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -.5px;
+}
+.s-val.glow {
+  background: linear-gradient(135deg,#7c5cfc,#e879f9);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.s-lbl { font-size:10px; font-weight:600; color:var(--text-2); margin-top:2px }
+
+.s-list { padding:0 16px 20px; display:flex; flex-direction:column; gap:8px }
+
+.s-row {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px;
+}
+.s-row-top {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:8px;
+}
+.s-row-name {
+  font-size:13px; font-weight:700;
+  display:flex; align-items:center; gap:7px;
+}
+.s-dot { width:8px; height:8px; border-radius:50% }
+.s-row-pct { font-size:13px; font-weight:700 }
+.s-row-bar { height:5px; background:rgba(255,255,255,.05); border-radius:3px; overflow:hidden }
+.s-row-fill { height:100%; border-radius:3px; transition:width .5s ease }
+.s-row-meta { display:flex; justify-content:space-between; font-size:10px; color:var(--text-2); margin-top:6px }
+
+/* ═══════════════════════════════════════════
+   SETTINGS VIEW
+   ═══════════════════════════════════════════ */
+
+.set-hdr { padding:20px 16px 16px; font-size:20px; font-weight:800; letter-spacing:-.4px }
+
+.set-section { padding:0 16px }
+.set-label { font-size:11px; font-weight:700; color:var(--text-2); text-transform:uppercase; letter-spacing:.8px; margin-bottom:8px }
+
+.set-btn {
+  width: 100%;
+  padding: 13px;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background .2s;
+}
+.set-btn:active { transform:scale(.98) }
+.set-btn.danger {
+  background: rgba(248,113,113,.08);
+  border: 1px solid rgba(248,113,113,.15);
+  color: var(--red);
+}
+.set-btn.danger:hover { background:rgba(248,113,113,.14) }
+
+.set-ver {
+  text-align:center;
+  color:var(--text-2);
+  font-size:10px;
+  margin-top:48px;
+  padding-bottom:24px;
+}
+
+/* ═══════════════════════════════════════════
+   BOTTOM NAV
+   ═══════════════════════════════════════════ */
+
+.nav {
+  position: fixed;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 100%; max-width: 430px;
+  background: var(--glass);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding: 8px 16px;
+  padding-bottom: calc(8px + var(--safe-b));
+  z-index: 50;
+}
+
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 10px;
+  color: var(--text-2);
+  transition: color .2s;
+}
+.nav-btn:active { transform:scale(.9) }
+.nav-btn.on { color:var(--accent) }
+.nav-btn svg { width:20px; height:20px }
+.nav-btn span { font-size:9px; font-weight:600; letter-spacing:.2px }
+
+/* ═══════════════════════════════════════════
+   SWIPE HINT (left/right arrows)
+   ═══════════════════════════════════════════ */
+
+.swipe-zone {
+  position: relative;
+  touch-action: pan-y;
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <header class="hdr">
+    <div class="hdr-brand">
+      <div class="hdr-icon">S</div>
+      <div class="hdr-title">StudyFlow</div>
+    </div>
+    <div class="hdr-streak" id="streak">0 day streak</div>
+  </header>
+
+  <!-- ── Schedule View ── -->
+  <section class="view on" id="v-sched">
+
+    <div class="hero">
+      <div class="ring">
+        <svg viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#7c5cfc"/>
+              <stop offset="100%" stop-color="#e879f9"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="50" cy="50" r="40"/>
+          <circle class="ring-fg" id="ringFg" cx="50" cy="50" r="40"
+            stroke-dasharray="251.33" stroke-dashoffset="251.33"/>
+        </svg>
+        <div class="ring-lbl">
+          <span class="ring-pct" id="ringPct">0%</span>
+          <span class="ring-sub">Done</span>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-title">Day 1-30 Plan</div>
+        <div class="hero-desc" id="heroDesc">0 / 0 tasks</div>
+        <div class="bars" id="bars"></div>
+      </div>
+    </div>
+
+    <div class="picker" id="picker"></div>
+
+    <div class="swipe-zone" id="swipeZone">
+      <div class="day-view" id="dayView"></div>
+    </div>
+
+  </section>
+
+  <!-- ── Stats View ── -->
+  <section class="view" id="v-stats">
+    <div class="stats-hdr">Statistics</div>
+    <div class="s-grid" id="sGrid"></div>
+    <div class="s-list" id="sList"></div>
+  </section>
+
+  <!-- ── Settings View ── -->
+  <section class="view" id="v-set">
+    <div class="set-hdr">Settings</div>
+    <div class="set-section">
+      <div class="set-label">Progress</div>
+      <button class="set-btn danger" id="resetBtn">Reset All Progress</button>
+    </div>
+    <div class="set-ver">StudyFlow v2.0</div>
+  </section>
+
+  <!-- Bottom Nav -->
+  <nav class="nav">
+    <button class="nav-btn on" data-v="v-sched">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Schedule</span>
+    </button>
+    <button class="nav-btn" data-v="v-stats">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      <span>Stats</span>
+    </button>
+    <button class="nav-btn" data-v="v-set">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   DATA
+   ═══════════════════════════════════════════ */
+
+const DAY_START = 1;
+
+const DAYS = [
+  [["sft","Unit 05 – Day 1"],["ict","Unit 02 – Day 1"],["et","Unit 14 – Day 1"]],
+  [["sft","Unit 05 – Day 2"],["ict","Unit 02 – Day 2"],["et","Unit 14 – Day 2"]],
+  [["sft","Unit 05 – Day 3"],["ict","Unit 02 – Day 3"],["et","Unit 14 – Day 3"]],
+  [["sft","Unit 05 – Day 4"],["ict","Unit 02 – Day 4"],["et","Unit 14 – Day 4"]],
+  [["sft","Unit 05 – Final"],["ict","Unit 06 – Day 1"],["et","Unit 14 – Day 5"]],
+  [["sft","Unit 06 – Day 1"],["ict","Unit 06 – Day 2"],["et","Unit 14 – Day 6"]],
+  [["sft","Unit 06 – Final"],["ict","Unit 06 – Day 3"],["et","Unit 15 – Day 1"]],
+  [["sft","Unit 25 – Day 1"],["ict","Unit 06 – Day 4"],["et","Unit 15 – Day 2"]],
+  [["sft","Unit 25 – Day 2"],["ict","Unit 06 – Day 5"],["et","Unit 15 – Day 3"]],
+  [["sft","Unit 25 – Day 3"],["ict","Unit 06 – Day 6"],["et","Unit 15 – Day 4"]],
+  [["sft","Unit 25 – Day 4"],["ict","Unit 06 – Day 7"],["et","Unit 15 – Day 5"]],
+  [["sft","Unit 13 – Day 1"],["ict","Unit 06 – Day 8"],["et","Unit 15 – Day 6"]],
+  [["sft","Unit 13 – Day 2"],["ict","Unit 06 – Day 9"],["et","Unit 15 – Day 7"]],
+  [["sft","Unit 13 – Final"],["ict","Unit 06 – Day 10"],["et","Unit 15 – Final"]],
+  [["sft","Unit 17 – Day 1"],["ict","Unit 11 – Day 1"],["et","Unit 16 – Day 1"]],
+  [["sft","Unit 17 – Final"],["ict","Unit 11 – Final"],["et","Unit 16 – Day 2"]],
+  [["sft","Unit 18 – Day 1"],["ict","Unit 12 – Day 1"],["et","Unit 16 – Final"]],
+  [["sft","Unit 18 – Final"],["ict","Unit 12 – Final"],["et","Unit 17 – Day 1"]],
+  [["sft","Unit 20 – Day 1"],["ict","Unit 04 – Day 1"],["et","Unit 17 – Day 2"]],
+  [["sft","Unit 20 – Day 2"],["ict","Unit 04 – Day 2"],["et","Unit 17 – Day 3"]],
+  [["sft","Unit 20 – Final"],["ict","Unit 04 – Day 3"],["et","Unit 17 – Final"]],
+  [["sft","Unit 04 – Day 1"],["ict","Unit 04 – Day 4"],["et","Unit 11 – Day 1"]],
+  [["sft","Unit 04 – Day 2"],["ict","Unit 04 – Final"],["et","Unit 11 – Day 2"]],
+  [["sft","Unit 04 – Final"],["ict","Unit 13 – Day 1"],["et","Unit 11 – Day 3"]],
+  [["sft","Unit 10 – Day 1"],["ict","Unit 13 – Final"],["et","Unit 11 – Final"]],
+  [["sft","Unit 10 – Final"],["ict","Unit 22 – OS"],["et","Unit 10 – Day 1"]],
+  [["sft","Unit 16 – Day 1"],["ict","Unit 23 – Word"],["et","Unit 10 – Day 2"]],
+  [["sft","Unit 16 – Final"],["ict","Unit 23 – Excel"],["et","Unit 10 – Final"]],
+  [["ict","Unit 21 – PC"],["ict","Unit 24 – Internet"],["et","Unit 14–17 quick finish"]],
+  [["ict","Final leftover ICT"],["sft","Final leftover SFT"],["et","Final ET gaps"]]
+];
+
+const SLOTS = [
+  { key:"m", name:"Morning",   time:"6 AM – 12 PM", icon:"☀️" },
+  { key:"a", name:"Afternoon", time:"12 PM – 6 PM",  icon:"🌤️" },
+  { key:"n", name:"Night",     time:"6 PM – 12 AM",  icon:"🌙" }
+];
+
+const SUBJ = {
+  ct:  { tag:"CT",  full:"Communication Tech",     c:"#3b82f6" },
+  ict: { tag:"ICT", full:"Information & Comm Tech", c:"#10b981" },
+  et:  { tag:"ET",  full:"Electronics Tech",        c:"#f59e0b" },
+  sft: { tag:"SFT", full:"Software Tech",           c:"#f472b6" },
+  rev: { tag:"REV", full:"Revision",                c:"#a78bfa" }
+};
+
+/* ═══════════════════════════════════════════
+   EXPAND DATA — split multi-task cells
+   ═══════════════════════════════════════════ */
+
+function expand(raw) {
+  return raw.map((daySlots, di) =>
+    daySlots.map(([subj, text]) => {
+      const parts = text.split("|");
+      return parts.map(t => ({ s: subj, t: t.trim() }));
+    })
+  );
+}
+
+const DATA = expand(DAYS);
+
+/* ═══════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════ */
+
+const KEY = "sf3";
+let done = {};
+let cur = 0;
+
+function load() {
+  try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { done = {}; }
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(done)); }
+
+function id(d, s, t) { return d + "." + s + "." + t; }
+
+/* ═══════════════════════════════════════════
+   COMPUTED
+   ═══════════════════════════════════════════ */
+
+function allTasks() {
+  const out = [];
+  DATA.forEach((day, di) => {
+    day.forEach((slot, si) => {
+      slot.forEach((task, ti) => {
+        out.push({ id: id(di,si,ti), s: task.s, d: di });
+      });
+    });
+  });
+  return out;
+}
+
+function stats() {
+  const all = allTasks();
+  const total = all.length;
+  const cnt = all.filter(t => done[t.id]).length;
+  const by = {};
+  for (const k in SUBJ) by[k] = { total:0, done:0 };
+  all.forEach(t => { by[t.s].total++; if (done[t.id]) by[t.s].done++; });
+  return { total, done: cnt, by };
+}
+
+function dayStats(d) {
+  let total = 0, cnt = 0;
+  DATA[d].forEach((slot, si) => {
+    slot.forEach((_, ti) => { total++; if (done[id(d,si,ti)]) cnt++; });
+  });
+  return { total, done: cnt };
+}
+
+function streak() {
+  let n = 0;
+  for (let d = DATA.length - 1; d >= 0; d--) {
+    const s = dayStats(d);
+    if (s.total > 0 && s.done === s.total) n++;
+    else break;
+  }
+  return n;
+}
+
+/* ═══════════════════════════════════════════
+   RENDER — HERO
+   ═══════════════════════════════════════════ */
+
+function renderHero() {
+  const s = stats();
+  const pct = s.total ? Math.round(s.done / s.total * 100) : 0;
+  const circ = 2 * Math.PI * 40;
+
+  document.getElementById("ringFg").style.strokeDashoffset = circ - (pct / 100) * circ;
+  document.getElementById("ringPct").textContent = pct + "%";
+  document.getElementById("heroDesc").textContent = s.done + " / " + s.total + " tasks";
+  document.getElementById("streak").textContent = streak() + " day streak";
+
+  const barsEl = document.getElementById("bars");
+  barsEl.innerHTML = "";
+  for (const k of ["sft","ict","et"]) {
+    const b = s.by[k];
+    const p = b.total ? Math.round(b.done / b.total * 100) : 0;
+    barsEl.insertAdjacentHTML("beforeend",
+      '<div class="bar-row">' +
+        '<span class="bar-name" style="color:' + SUBJ[k].c + '">' + SUBJ[k].tag + '</span>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + p + '%;background:' + SUBJ[k].c + '"></div></div>' +
+        '<span class="bar-pct">' + p + '%</span>' +
+      '</div>'
+    );
+  }
+}
+
+/* ═══════════════════════════════════════════
+   RENDER — DAY PICKER
+   ═══════════════════════════════════════════ */
+
+function renderPicker() {
+  const el = document.getElementById("picker");
+  el.innerHTML = "";
+  for (let d = 0; d < DATA.length; d++) {
+    const ds = dayStats(d);
+    let cls = "chip";
+    if (d === cur) cls += " on";
+    if (ds.total && ds.done === ds.total) cls += " done";
+    else if (ds.done > 0) cls += " part";
+
+    const chip = document.createElement("button");
+    chip.className = cls;
+    chip.innerHTML = '<span class="n">' + (d + DAY_START) + '</span><span class="d">Day</span>';
+    chip.onclick = () => { cur = d; render(); };
+    el.appendChild(chip);
+  }
+
+  requestAnimationFrame(() => {
+    const active = el.querySelector(".on");
+    if (active) active.scrollIntoView({ inline:"center", behavior:"smooth" });
+  });
+}
+
+/* ═══════════════════════════════════════════
+   RENDER — DAY CONTENT
+   ═══════════════════════════════════════════ */
+
+const CHK_SVG = '<svg class="chk-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+function renderDay() {
+  const el = document.getElementById("dayView");
+  const ds = dayStats(cur);
+  const allDone = ds.total > 0 && ds.done === ds.total;
+
+  let h = '<div class="day-hdr"><h2>Day ' + (cur + DAY_START) + '</h2>' +
+    '<span class="badge' + (allDone ? ' ok' : '') + '">' +
+    ds.done + '/' + ds.total + (allDone ? ' Done' : '') + '</span></div>';
+
+  DATA[cur].forEach((slot, si) => {
+    const meta = SLOTS[si];
+    h += '<div class="ses">' +
+      '<div class="ses-hdr">' +
+        '<div class="ses-ico ' + meta.key + '">' + meta.icon + '</div>' +
+        '<div class="ses-meta"><div class="ses-name">' + meta.name + '</div>' +
+        '<div class="ses-time">' + meta.time + '</div></div></div>' +
+      '<div class="ses-body">';
+
+    slot.forEach((task, ti) => {
+      const tid = id(cur, si, ti);
+      const ok = done[tid] ? " ok" : "";
+      h += '<div class="task' + ok + '" data-id="' + tid + '">' +
+        '<div class="chk">' + CHK_SVG + '</div>' +
+        '<div class="task-info">' +
+          '<div class="subj subj-' + task.s + '">' + SUBJ[task.s].tag + '</div>' +
+          '<div class="task-txt">' + task.t + '</div>' +
+        '</div></div>';
+    });
+
+    h += '</div></div>';
+  });
+
+  el.innerHTML = h;
+}
+
+/* ═══════════════════════════════════════════
+   RENDER — STATS
+   ═══════════════════════════════════════════ */
+
+function renderStats() {
+  const s = stats();
+  const pct = s.total ? Math.round(s.done / s.total * 100) : 0;
+  let completedDays = 0;
+  for (let d = 0; d < DATA.length; d++) {
+    const ds = dayStats(d);
+    if (ds.total && ds.done === ds.total) completedDays++;
+  }
+
+  document.getElementById("sGrid").innerHTML =
+    card(s.done, "Tasks Done", true) +
+    card(s.total - s.done, "Remaining", false) +
+    card(completedDays, "Days Cleared", true) +
+    card(pct + "%", "Overall", true);
+
+  let rows = "";
+  for (const k of ["sft","ict","et"]) {
+    const b = s.by[k];
+    if (!b.total) continue;
+    const p = Math.round(b.done / b.total * 100);
+    rows += '<div class="s-row">' +
+      '<div class="s-row-top"><div class="s-row-name"><div class="s-dot" style="background:' + SUBJ[k].c + '"></div>' +
+      SUBJ[k].full + '</div><div class="s-row-pct" style="color:' + SUBJ[k].c + '">' + p + '%</div></div>' +
+      '<div class="s-row-bar"><div class="s-row-fill" style="width:' + p + '%;background:' + SUBJ[k].c + '"></div></div>' +
+      '<div class="s-row-meta"><span>' + b.done + ' / ' + b.total + ' tasks</span><span>' +
+      (b.total - b.done) + ' left</span></div></div>';
+  }
+  document.getElementById("sList").innerHTML = rows;
+
+  function card(val, lbl, glow) {
+    return '<div class="s-card"><div class="s-val' + (glow ? ' glow' : '') + '">' + val + '</div>' +
+      '<div class="s-lbl">' + lbl + '</div></div>';
+  }
+}
+
+/* ═══════════════════════════════════════════
+   TOGGLE TASK
+   ═══════════════════════════════════════════ */
+
+function toggle(tid) {
+  const wasDone = dayStats(cur).done === dayStats(cur).total;
+
+  done[tid] = !done[tid];
+  if (!done[tid]) delete done[tid];
+  save();
+
+  const nowDone = dayStats(cur).done === dayStats(cur).total;
+  if (!wasDone && nowDone) celebrate();
+
+  render();
+}
+
+/* ═══════════════════════════════════════════
+   CONFETTI
+   ═══════════════════════════════════════════ */
+
+function celebrate() {
+  const wrap = document.createElement("div");
+  wrap.className = "confetti-wrap";
+  const colors = ["#7c5cfc","#e879f9","#34d399","#fbbf24","#3b82f6","#f87171"];
+  for (let i = 0; i < 40; i++) {
+    const p = document.createElement("div");
+    p.className = "confetti-piece";
+    p.style.left = Math.random() * 100 + "%";
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDelay = Math.random() * .4 + "s";
+    p.style.animationDuration = .8 + Math.random() * .6 + "s";
+    p.style.width = (4 + Math.random() * 6) + "px";
+    p.style.height = (4 + Math.random() * 6) + "px";
+    wrap.appendChild(p);
+  }
+  document.body.appendChild(wrap);
+  setTimeout(() => wrap.remove(), 2000);
+}
+
+/* ═══════════════════════════════════════════
+   EVENT DELEGATION
+   ═══════════════════════════════════════════ */
+
+document.getElementById("dayView").addEventListener("click", function(e) {
+  const task = e.target.closest(".task");
+  if (!task) return;
+  const tid = task.dataset.id;
+
+  if (!done[tid]) {
+    task.classList.add("pop");
+    setTimeout(() => task.classList.remove("pop"), 350);
+  }
+
+  toggle(tid);
+});
+
+/* ═══════════════════════════════════════════
+   SWIPE NAVIGATION
+   ═══════════════════════════════════════════ */
+
+(function() {
+  const zone = document.getElementById("swipeZone");
+  let startX = 0, startY = 0, tracking = false;
+
+  zone.addEventListener("touchstart", function(e) {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    tracking = true;
+  }, { passive: true });
+
+  zone.addEventListener("touchend", function(e) {
+    if (!tracking) return;
+    tracking = false;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) < 50 || Math.abs(dy) > Math.abs(dx)) return;
+    if (dx < 0 && cur < DATA.length - 1) { cur++; render(); }
+    else if (dx > 0 && cur > 0) { cur--; render(); }
+  }, { passive: true });
+})();
+
+/* ═══════════════════════════════════════════
+   KEYBOARD NAVIGATION
+   ═══════════════════════════════════════════ */
+
+document.addEventListener("keydown", function(e) {
+  if (e.key === "ArrowRight" && cur < DATA.length - 1) { cur++; render(); }
+  if (e.key === "ArrowLeft" && cur > 0)   { cur--; render(); }
+});
+
+/* ═══════════════════════════════════════════
+   NAV SWITCHING
+   ═══════════════════════════════════════════ */
+
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", function() {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("on"));
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
+    this.classList.add("on");
+    document.getElementById(this.dataset.v).classList.add("on");
+    if (this.dataset.v === "v-stats") renderStats();
+  });
+});
+
+/* ═══════════════════════════════════════════
+   RESET
+   ═══════════════════════════════════════════ */
+
+document.getElementById("resetBtn").addEventListener("click", function() {
+  if (confirm("Reset all progress? This can’t be undone.")) {
+    done = {};
+    save();
+    render();
+  }
+});
+
+/* ═══════════════════════════════════════════
+   RENDER ALL
+   ═══════════════════════════════════════════ */
+
+function render() {
+  renderHero();
+  renderPicker();
+  renderDay();
+}
+
+load();
+render();
+</script>
+</body>
+</html>
